@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Planner - Dark Red Theme</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-content">
+      <h1><i class="fas fa-calendar-alt"></i> Daily Planner</h1>
+      <div class="date" id="todayDate"></div>
+      <div class="theme-toggle">
+        <button id="themeToggle" onclick="toggleTheme()">
+          <i class="fas fa-moon"></i> Mode Gelap
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <!-- TODO -->
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fas fa-tasks"></i> Jadwal Harian</h3>
+        <button class="btn-add" onclick="openTodoModal()">
+          <i class="fas fa-plus"></i> Tambah To-Do
+        </button>
+      </div>
+      
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th width="50px">Selesai</th>
+              <th width="100px">Waktu</th>
+              <th>Aktivitas</th>
+              <th width="50px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="todoTable"></tbody>
+        </table>
+      </div>
+      <div class="todo-stats">
+        <span id="todoProgress">0/0 selesai</span>
+        <div class="progress-bar">
+          <div class="progress-fill" id="todoProgressBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REMINDER -->
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fas fa-bell"></i> Reminder Diri</h3>
+        <button class="btn-add" onclick="openReminderModal()">
+          <i class="fas fa-plus"></i> Tambah Reminder
+        </button>
+      </div>
+      
+      <div class="reminder-container" id="reminderTable"></div>
+    </div>
+
+    <!-- MAIN CHART -->
+    <div class="card">
+      <div class="card-header">
+        <h3><i class="fas fa-chart-pie"></i> Progress Harian</h3>
+        <div class="chart-header-actions">
+          <button class="btn-chart" onclick="toggleChartView()" title="Ubah tampilan chart">
+            <i class="fas fa-exchange-alt"></i>
+          </button>
+          <button class="btn-chart" onclick="exportChart()" title="Export chart">
+            <i class="fas fa-download"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="chart-container">
+        <div class="chart-wrapper">
+          <canvas id="progressChart"></canvas>
+          <div class="chart-center">
+            <span id="chartPercentage">0%</span>
+            <span id="chartStatus">Belum mulai</span>
+          </div>
+        </div>
+        <div class="chart-legends" id="chartLegends"></div>
+        
+        <!-- Additional Stats -->
+        <div class="stats-grid" id="additionalStats"></div>
+        
+        <!-- Activity Timeline -->
+        <div id="activityTimeline"></div>
+        
+        <!-- Mini Charts for Last 7 Days -->
+        <div class="mini-charts-container">
+          <h4><i class="fas fa-history"></i> 7 Hari Terakhir</h4>
+          <div class="mini-charts-grid" id="miniChartsGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2023 Daily Planner - Data tersimpan secara lokal di perangkat Anda</p>
+    <div class="footer-stats">
+      <span>Total Aktivitas: <span id="totalActivities">0</span></span>
+      <span>Hari Beruntun: <span id="streakDays">0</span></span>
+      <span>Rata-rata Progress: <span id="avgProgress">0%</span></span>
+    </div>
+  </footer>
+</div>
+
+<!-- MODAL TODO -->
+<div class="modal" id="todoModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-tasks"></i> Tambah To-Do</h3>
+      <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="todoTime"><i class="far fa-clock"></i> Waktu</label>
+        <input type="time" id="todoTime">
+      </div>
+      <div class="form-group">
+        <label for="todoActivity"><i class="far fa-calendar-check"></i> Aktivitas</label>
+        <input type="text" id="todoActivity" placeholder="Apa yang akan Anda lakukan?">
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="addTodo()">
+          <i class="fas fa-save"></i> Simpan
+        </button>
+        <button class="btn-secondary" onclick="closeModal()">
+          <i class="fas fa-times"></i> Batal
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REMINDER -->
+<div class="modal" id="reminderModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-bell"></i> Tambah Reminder</h3>
+      <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="reminderActivity"><i class="fas fa-sticky-note"></i> Catatan Pengingat</label>
+        <textarea id="reminderActivity" rows="3" placeholder="Tulis pengingat untuk diri sendiri..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="addReminder()">
+          <i class="fas fa-save"></i> Simpan
+        </button>
+        <button class="btn-secondary" onclick="closeModal()">
+          <i class="fas fa-times"></i> Batal
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal" id="confirmModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-exclamation-triangle"></i> Konfirmasi</h3>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage">Yakin ingin menghapus item ini?</p>
+    </div>
+    <div class="form-actions">
+      <button class="btn-danger" id="confirmDelete">
+        <i class="fas fa-trash"></i> Hapus
+      </button>
+      <button class="btn-secondary" onclick="closeConfirmModal()">
+        <i class="fas fa-times"></i> Batal
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal" id="exportModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-download"></i> Export Data</h3>
+      <button class="close-btn" onclick="closeExportModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <p>Pilih format untuk mengexport data Anda:</p>
+      <div class="export-options">
+        <button class="btn-export" onclick="exportAsJSON()">
+          <i class="fas fa-file-code"></i> JSON
+        </button>
+        <button class="btn-export" onclick="exportAsCSV()">
+          <i class="fas fa-file-csv"></i> CSV
+        </button>
+        <button class="btn-export" onclick="exportAsImage()">
+          <i class="fas fa-file-image"></i> Gambar (Chart)
+        </button>
+      </div>
+      <div class="export-preview" id="exportPreview"></div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
